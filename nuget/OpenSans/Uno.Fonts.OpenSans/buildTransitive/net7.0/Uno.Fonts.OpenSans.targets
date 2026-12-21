@@ -1,17 +1,29 @@
 <Project>
     <Target Name="UnoRemoveUnusedOpenSans" AfterTargets="_UnoAddLibraryAssets">
-        <ItemGroup>
-            <!-- Static font files contain dash in the name, so that's what we remove. -->
-            <!-- For platforms that already support variable fonts, we remove the static font files. -->
-            <_AllChildProjectItemsWithTargetPath
-                Remove="$(MSBuildThisFileDirectory)..\..\lib\net7.0\Uno.Fonts.OpenSans\Fonts\**-**.ttf"
-                Condition="'$(SupportsFontManifest)'!='true'" />
-    
-            <!-- The variable font file is exactly named OpenSans.ttf -->
-            <!-- For platforms that don't support variable fonts, we remove that file -->
-            <_AllChildProjectItemsWithTargetPath
-                Remove="$(MSBuildThisFileDirectory)..\..\lib\net7.0\Uno.Fonts.OpenSans\Fonts\OpenSans.ttf"
-                Condition="'$(SupportsFontManifest)'=='true'" />
+        <PropertyGroup>
+            <!-- The asset items hold full, normalized paths, so the paths removed below must be normalized to match. -->
+            <_UnoOpenSansFontsDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'lib', 'net7.0', 'Uno.Fonts.OpenSans', 'Fonts'))</_UnoOpenSansFontsDirectory>
+
+            <!-- Uno Platform 7.2 and later position a variable font on its weight and width axes with every font provider. -->
+            <UnoPreferVariableFont Condition="'$(UnoPreferVariableFont)'=='' and '$(UnoVersion)'!='' and $([MSBuild]::VersionGreaterThanOrEquals('$(UnoVersion)', '7.2'))">true</UnoPreferVariableFont>
+        </PropertyGroup>
+
+        <!-- The two variable fonts replace the 36 static faces, with a manifest that maps to them. -->
+        <ItemGroup Condition="'$(SupportsFontManifest)'=='true' and '$(UnoPreferVariableFont)'=='true'">
+            <_UnoOpenSansStaticFace Include="$(_UnoOpenSansFontsDirectory)OpenSans-*.ttf;$(_UnoOpenSansFontsDirectory)OpenSans_*.ttf" />
+            <_UnoOpenSansStaticManifest Include="@(_AllChildProjectItemsWithTargetPath)" Condition="'%(Identity)'=='$(_UnoOpenSansFontsDirectory)OpenSans.ttf.manifest'" />
+
+            <_AllChildProjectItemsWithTargetPath Remove="@(_UnoOpenSansStaticFace);@(_UnoOpenSansStaticManifest)" />
+            <_AllChildProjectItemsWithTargetPath Include="@(_UnoOpenSansStaticManifest->'$(MSBuildThisFileDirectory)Variable\%(Filename)%(Extension)')" />
+            <_AllChildProjectItemsWithTargetPath Include="@(_UnoOpenSansStaticManifest->'$(MSBuildThisFileDirectory)Variable\OpenSansItalic.ttf')" TargetPath="$([System.String]::Copy('%(TargetPath)').Replace('OpenSans.ttf.manifest', 'OpenSansItalic.ttf'))" />
+
+            <_UnoOpenSansStaticFace Remove="@(_UnoOpenSansStaticFace)" />
+            <_UnoOpenSansStaticManifest Remove="@(_UnoOpenSansStaticManifest)" />
+        </ItemGroup>
+
+        <!-- Otherwise the manifest maps to the static faces, and the variable font is never read. -->
+        <ItemGroup Condition="'$(SupportsFontManifest)'=='true' and '$(UnoPreferVariableFont)'!='true'">
+            <_AllChildProjectItemsWithTargetPath Remove="$(_UnoOpenSansFontsDirectory)OpenSans.ttf" />
         </ItemGroup>
     </Target>
 </Project>
