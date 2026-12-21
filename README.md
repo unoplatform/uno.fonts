@@ -73,7 +73,7 @@ Simply install the desired Uno.Fonts NuGet package into your Uno project's share
 
 ```
 
-Uno.Fonts.Roboto and Uno.Fonts.Inter ship a variable font (`Roboto.ttf`, `Inter.ttf`) next to upright and italic static instances for every weight from Thin (100) to Black (900). On Skia and iOS heads a `.ttf.manifest` maps `FontWeight` and `FontStyle` to the matching static instance. Skia heads drop the variable font from the app at build time. Other heads render the variable font directly.
+Uno.Fonts.Roboto and Uno.Fonts.Inter ship a variable font (`Roboto.ttf`, `Inter.ttf`) next to upright and italic static instances for every weight from Thin (100) to Black (900). On Skia and iOS heads a `.ttf.manifest` maps `FontWeight` and `FontStyle` to a font file: the variable fonts with Uno Platform 7.2 and later (see each font's section), the matching static instance otherwise. Other heads render the variable font directly.
 
 > **NOTE**: If you are using the older versions of the Uno solution templates (with the `.shproj` file) then you will need to install the font NuGet package into each platform's `.csproj`
 
@@ -99,3 +99,7 @@ If you have an existing Uno Platform application using an older version of the f
 ## Inter Font
 
 [Inter](https://rsms.me/inter/) is an open source typeface designed for user interfaces, served through the [Uno.Fonts.Inter NuGet package](https://www.nuget.org/packages/Uno.Fonts.Inter). Reference it as `ms-appx:///Uno.Fonts.Inter/Fonts/Inter.ttf#Inter`, or pin a static instance such as `Inter-SemiBold.ttf`.
+
+With Uno Platform 7.2 and later, an app ships the two variable fonts (upright and italic, about 1.8 MB) in place of the 18 static faces (about 7.5 MB). Every weight from Thin to Black comes from those two files. Set `<UnoPreferVariableFont>false</UnoPreferVariableFont>` in the app project to ship the static faces, or `true` to use the variable fonts with Uno Platform 7.0 or 7.1 and the default Skia font provider.
+
+The static faces are not part of the app when the variable fonts are used. Reference `Inter.ttf` and set `FontWeight` and `FontStyle`, rather than a static file such as `Inter-SemiBold.ttf`.

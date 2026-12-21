@@ -27,6 +27,7 @@
 		<None Include="../../icon.png" Pack="true" PackagePath="icon.png" />
 		<None Include="Fonts/OFL.txt" Pack="true" PackagePath="OFL.txt" />
 		<None Include="buildTransitive/netstandard2.0/Uno.Fonts.Inter.targets" Pack="true" PackagePath="buildTransitive/netstandard2.0/" />
+		<None Include="buildTransitive/netstandard2.0/Variable/Inter.ttf.manifest;buildTransitive/netstandard2.0/Variable/InterItalic.ttf" Pack="true" PackagePath="buildTransitive/netstandard2.0/Variable/" />
 	</ItemGroup>
 
 	<Target Name="UnoForceIncludeIcon" BeforeTargets="_GetPackageFiles">
@@ -43,6 +44,7 @@
 	  Inter.ttf   = google/fonts@e1d6480 ofl/inter/Inter[opsz,wght].ttf (Version 4.001;git-66647c0bb)
 	  Inter-*.ttf = rsms/inter v4.1 release, Inter-4.1.zip extras/ttf/ (Version 4.001;git-9221beed3), upright and italic
 	                zip sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e
+	  InterItalic.ttf (buildTransitive/netstandard2.0/Variable, hash in its SHA256SUMS) = google/fonts@e1d6480 ofl/inter/Inter-Italic[opsz,wght].ttf
 	-->
 	<ItemGroup>
 		<Content Include="Fonts/*.ttf" />

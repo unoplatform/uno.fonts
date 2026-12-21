@@ -1,12 +1,29 @@
 <Project>
     <Target Name="UnoRemoveUnusedInter" AfterTargets="_UnoAddLibraryAssets">
-        <ItemGroup>
-            <!-- Heads that resolve weights through Inter.ttf.manifest (Skia) never read the variable font, so drop it. -->
-            <!-- Static instances are always kept: consumers reference them directly (e.g. Inter-Regular.ttf). -->
-            <!-- The asset items hold full, normalized paths, so the path must be normalized to match. -->
-            <_AllChildProjectItemsWithTargetPath
-                Remove="$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', 'lib', 'netstandard2.0', 'Uno.Fonts.Inter', 'Fonts', 'Inter.ttf'))"
-                Condition="'$(SupportsFontManifest)'=='true'" />
+        <PropertyGroup>
+            <!-- The asset items hold full, normalized paths, so the paths removed below must be normalized to match. -->
+            <_UnoInterFontsDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'lib', 'netstandard2.0', 'Uno.Fonts.Inter', 'Fonts'))</_UnoInterFontsDirectory>
+
+            <!-- Uno Platform 7.2 and later position a variable font on its weight axis with every font provider. -->
+            <UnoPreferVariableFont Condition="'$(UnoPreferVariableFont)'=='' and '$(UnoVersion)'!='' and $([MSBuild]::VersionGreaterThanOrEquals('$(UnoVersion)', '7.2'))">true</UnoPreferVariableFont>
+        </PropertyGroup>
+
+        <!-- The two variable fonts replace the 18 static faces, with a manifest that maps to them. -->
+        <ItemGroup Condition="'$(SupportsFontManifest)'=='true' and '$(UnoPreferVariableFont)'=='true'">
+            <_UnoInterStaticFace Include="$(_UnoInterFontsDirectory)Inter-*.ttf" />
+            <_UnoInterStaticManifest Include="@(_AllChildProjectItemsWithTargetPath)" Condition="'%(Identity)'=='$(_UnoInterFontsDirectory)Inter.ttf.manifest'" />
+
+            <_AllChildProjectItemsWithTargetPath Remove="@(_UnoInterStaticFace);@(_UnoInterStaticManifest)" />
+            <_AllChildProjectItemsWithTargetPath Include="@(_UnoInterStaticManifest->'$(MSBuildThisFileDirectory)Variable\%(Filename)%(Extension)')" />
+            <_AllChildProjectItemsWithTargetPath Include="@(_UnoInterStaticManifest->'$(MSBuildThisFileDirectory)Variable\InterItalic.ttf')" TargetPath="$([System.String]::Copy('%(TargetPath)').Replace('Inter.ttf.manifest', 'InterItalic.ttf'))" />
+
+            <_UnoInterStaticFace Remove="@(_UnoInterStaticFace)" />
+            <_UnoInterStaticManifest Remove="@(_UnoInterStaticManifest)" />
+        </ItemGroup>
+
+        <!-- Otherwise the manifest maps to the static faces, and the variable font is never read. -->
+        <ItemGroup Condition="'$(SupportsFontManifest)'=='true' and '$(UnoPreferVariableFont)'!='true'">
+            <_AllChildProjectItemsWithTargetPath Remove="$(_UnoInterFontsDirectory)Inter.ttf" />
         </ItemGroup>
     </Target>
 </Project>
