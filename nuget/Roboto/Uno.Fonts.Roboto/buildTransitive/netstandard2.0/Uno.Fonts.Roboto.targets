@@ -1,12 +1,29 @@
 <Project>
     <Target Name="UnoRemoveUnusedRoboto" AfterTargets="_UnoAddLibraryAssets">
-        <ItemGroup>
-            <!-- Heads that resolve weights through Roboto.ttf.manifest (Skia) never read the variable font, so drop it. -->
-            <!-- Static instances are always kept: consumers reference them directly (e.g. Roboto-Regular.ttf). -->
-            <!-- The asset items hold full, normalized paths, so the path must be normalized to match. -->
-            <_AllChildProjectItemsWithTargetPath
-                Remove="$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', 'lib', 'netstandard2.0', 'Uno.Fonts.Roboto', 'Fonts', 'Roboto.ttf'))"
-                Condition="'$(SupportsFontManifest)'=='true'" />
+        <PropertyGroup>
+            <!-- The asset items hold full, normalized paths, so the paths removed below must be normalized to match. -->
+            <_UnoRobotoFontsDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'lib', 'netstandard2.0', 'Uno.Fonts.Roboto', 'Fonts'))</_UnoRobotoFontsDirectory>
+
+            <!-- Uno Platform 7.2 and later position a variable font on its weight and width axes with every font provider. -->
+            <UnoPreferVariableFont Condition="'$(UnoPreferVariableFont)'=='' and '$(UnoVersion)'!='' and $([MSBuild]::VersionGreaterThanOrEquals('$(UnoVersion)', '7.2'))">true</UnoPreferVariableFont>
+        </PropertyGroup>
+
+        <!-- The two variable fonts replace the 18 static faces, with a manifest that maps to them. -->
+        <ItemGroup Condition="'$(SupportsFontManifest)'=='true' and '$(UnoPreferVariableFont)'=='true'">
+            <_UnoRobotoStaticFace Include="$(_UnoRobotoFontsDirectory)Roboto-*.ttf" />
+            <_UnoRobotoStaticManifest Include="@(_AllChildProjectItemsWithTargetPath)" Condition="'%(Identity)'=='$(_UnoRobotoFontsDirectory)Roboto.ttf.manifest'" />
+
+            <_AllChildProjectItemsWithTargetPath Remove="@(_UnoRobotoStaticFace);@(_UnoRobotoStaticManifest)" />
+            <_AllChildProjectItemsWithTargetPath Include="@(_UnoRobotoStaticManifest->'$(MSBuildThisFileDirectory)Variable\%(Filename)%(Extension)')" />
+            <_AllChildProjectItemsWithTargetPath Include="@(_UnoRobotoStaticManifest->'$(MSBuildThisFileDirectory)Variable\RobotoItalic.ttf')" TargetPath="$([System.String]::Copy('%(TargetPath)').Replace('Roboto.ttf.manifest', 'RobotoItalic.ttf'))" />
+
+            <_UnoRobotoStaticFace Remove="@(_UnoRobotoStaticFace)" />
+            <_UnoRobotoStaticManifest Remove="@(_UnoRobotoStaticManifest)" />
+        </ItemGroup>
+
+        <!-- Otherwise the manifest maps to the static faces, and the variable font is never read. -->
+        <ItemGroup Condition="'$(SupportsFontManifest)'=='true' and '$(UnoPreferVariableFont)'!='true'">
+            <_AllChildProjectItemsWithTargetPath Remove="$(_UnoRobotoFontsDirectory)Roboto.ttf" />
         </ItemGroup>
     </Target>
 </Project>

@@ -27,6 +27,7 @@
 		<None Include="../../icon.png" Pack="true" PackagePath="icon.png" />
 		<None Include="Fonts/OFL.txt" Pack="true" PackagePath="OFL.txt" />
 		<None Include="buildTransitive/netstandard2.0/Uno.Fonts.Roboto.targets" Pack="true" PackagePath="buildTransitive/netstandard2.0/" />
+		<None Include="buildTransitive/netstandard2.0/Variable/Roboto.ttf.manifest;buildTransitive/netstandard2.0/Variable/RobotoItalic.ttf" Pack="true" PackagePath="buildTransitive/netstandard2.0/Variable/" />
 	</ItemGroup>
 
 	<Target Name="UnoForceIncludeIcon" BeforeTargets="_GetPackageFiles">
@@ -44,6 +45,7 @@
 	                 identical to googlefonts/roboto-classic v3.015 web/split/Roboto[wdth,wght].ttf
 	  Roboto-*.ttf = Google Fonts family download (https://fonts.google.com/download/list?family=Roboto),
 	                 static/Roboto-*.ttf upright and italic, Roboto v51 (Version 3.015; 2026), hinted web build
+	  RobotoItalic.ttf (buildTransitive/netstandard2.0/Variable, hash in its SHA256SUMS) = google/fonts@6183fc0 ofl/roboto/Roboto-Italic[wdth,wght].ttf
 	-->
 	<ItemGroup>
 		<Content Include="Fonts/*.ttf" />

@@ -57,6 +57,10 @@ Here are some steps to update the font to add missing icons:
 
 The recommended, [open source](https://github.com/googlefonts/roboto), font family for Google's visual language [Material Design](https://m3.material.io/). Uno.Fonts.Roboto comes pre-packaged within the [Uno Material](https://github.com/unoplatform/Uno.Themes) and [Uno Material Toolkit](https://github.com/unoplatform/uno.toolkit.ui) libraries.
 
+With Uno Platform 7.2 and later, an app ships the two variable fonts (upright and italic, about 1 MB) in place of the 18 static faces (about 2.9 MB). Every weight from Thin to Black comes from those two files, and `FontStretch` selects a width from Condensed to Normal, which the static faces do not offer. Set `<UnoPreferVariableFont>false</UnoPreferVariableFont>` in the app project to ship the static faces, or `true` to use the variable fonts with Uno Platform 7.0 or 7.1 and the default Skia font provider.
+
+The static faces are not part of the app when the variable fonts are used. Reference `Roboto.ttf` and set `FontWeight` and `FontStyle`, rather than a static file such as `Roboto-Light.ttf`.
+
 ## Usage Guidelines
 
 ### Installing fonts for new applications
@@ -73,7 +77,7 @@ Simply install the desired Uno.Fonts NuGet package into your Uno project's share
 
 ```
 
-Uno.Fonts.Roboto and Uno.Fonts.Inter ship a variable font (`Roboto.ttf`, `Inter.ttf`) next to upright and italic static instances for every weight from Thin (100) to Black (900). On Skia and iOS heads a `.ttf.manifest` maps `FontWeight` and `FontStyle` to the matching static instance. Skia heads drop the variable font from the app at build time. Other heads render the variable font directly.
+Uno.Fonts.Roboto and Uno.Fonts.Inter ship a variable font (`Roboto.ttf`, `Inter.ttf`) next to upright and italic static instances for every weight from Thin (100) to Black (900). On Skia and iOS heads a `.ttf.manifest` maps `FontWeight` and `FontStyle` to a font file: the variable fonts with Uno Platform 7.2 and later (see each font's section), the matching static instance otherwise. Other heads render the variable font directly.
 
 > **NOTE**: If you are using the older versions of the Uno solution templates (with the `.shproj` file) then you will need to install the font NuGet package into each platform's `.csproj`
 
