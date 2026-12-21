@@ -96,6 +96,8 @@ If you have an existing Uno Platform application using an older version of the f
 
 [OpenSans](https://fonts.google.com/specimen/Open+Sans) is an open source humanist sans serif typeface designed by Steve Matteson. It's intended to be a replacement for Segoe UI for Uno applications, as Segoe UI isn't available on some platforms. In Uno 5.3, we introduce the ability to change the default font to OpenSans which is served through [Uno.Fonts.OpenSans NuGet package](https://www.nuget.org/packages/Uno.Fonts.OpenSans). For more information, see [Fonts documentation](https://aka.platform.uno/feature-opensans).
 
+With Uno Platform 7.2 and later, an app ships the two variable fonts (upright and italic, about 1.1 MB) in place of the 36 static faces (about 4.8 MB). Every weight from Light to ExtraBold and every width from Condensed to Normal comes from those two files. Set `<UnoOpenSansUseVariableFont>false</UnoOpenSansUseVariableFont>` in the app project to ship the static faces, or `true` to use the variable fonts with Uno Platform 7.0 or 7.1 and the default Skia font provider.
+
 ## Inter Font
 
 [Inter](https://rsms.me/inter/) is an open source typeface designed for user interfaces, served through the [Uno.Fonts.Inter NuGet package](https://www.nuget.org/packages/Uno.Fonts.Inter). Reference it as `ms-appx:///Uno.Fonts.Inter/Fonts/Inter.ttf#Inter`, or pin a static instance such as `Inter-SemiBold.ttf`.
